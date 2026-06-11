@@ -1,0 +1,32 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Training artifacts
+outputs/
+!outputs/.gitkeep
+*.safetensors
+*.ckpt
+*.pt
+*.bin
+
+# Datasets (keep structure, ignore content)
+datasets/**/*.jpg
+datasets/**/*.jpeg
+datasets/**/*.png
+datasets/**/*.webp
+datasets/**/*.txt
+!datasets/README.md
+
+# Caches
+.cache/
+*.log
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db

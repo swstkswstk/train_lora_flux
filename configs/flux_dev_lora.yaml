@@ -1,0 +1,106 @@
+# =========================================================================== #
+#  Flux.1 Dev LoRA - AI influencer / virtual character training
+#  Tuned defaults for 40-50 images on dual NVIDIA T4 (32GB total) on Kaggle.
+# =========================================================================== #
+
+model:
+  base_model: flux-dev
+  pretrained_model_name_or_path: black-forest-labs/FLUX.1-dev
+  weight_dtype: bf16
+  quantize: nf4               # nf4 keeps the 12B transformer under ~12GB on a T4
+  quantize_text_encoder: true
+
+lora:
+  rank: 32
+  alpha: 32
+  dropout: 0.05
+  train_text_encoder: false
+
+dataset:
+  images_dir: datasets/influencer
+  trigger_word: ohwx woman          # change to your subject's unique token
+  resolution: 1024
+  enable_bucketing: true
+  bucket_step: 64
+  min_bucket_resolution: 512
+  max_bucket_resolution: 1536
+  cache_latents: true
+  num_workers: 2
+  # --- overfitting prevention ---
+  caption_dropout: 0.05
+  caption_shuffle: true
+  token_dropout: 0.0
+  flip_horizontal: 0.5
+  random_crop: true
+  keep_trigger_on_dropout: true
+
+captioning:
+  enabled: true
+  method: florence2
+  model_name: microsoft/Florence-2-large
+  task_prompt: "<MORE_DETAILED_CAPTION>"
+  max_new_tokens: 256
+  overwrite_existing: false
+  prefix: ""
+  suffix: ""
+
+optimizer:
+  name: adamw8bit
+  learning_rate: 1.0e-4
+  weight_decay: 1.0e-2
+  beta1: 0.9
+  beta2: 0.999
+  epsilon: 1.0e-8
+  max_grad_norm: 1.0
+
+scheduler:
+  name: cosine
+  warmup_steps: 50
+  num_cycles: 0.5
+
+training:
+  epochs: 20
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  mixed_precision: bf16
+  gradient_checkpointing: true
+  enable_xformers: true
+  cpu_offload: false
+  seed: 42
+  max_train_steps: null
+  weighting_scheme: logit_normal
+  logit_mean: 0.0
+  logit_std: 1.0
+  guidance_scale: 1.0
+
+validation:
+  enabled: true
+  prompts:
+    - "ohwx woman, professional studio portrait, soft lighting, photorealistic, 85mm"
+    - "ohwx woman in a luxury fashion editorial, full body, elegant dress, magazine cover"
+    - "ohwx woman taking a selfie in a cafe, instagram lifestyle photo, natural light"
+  sample_every: 200
+  num_images_per_prompt: 1
+  height: 1024
+  width: 1024
+  guidance_scale: 3.5
+  num_inference_steps: 28
+  seed: 1234
+  early_stopping: true
+  early_stopping_patience: 5
+  early_stopping_min_delta: 1.0e-4
+  val_split: 0.1
+  eval_every: 200
+
+checkpoint:
+  output_dir: outputs
+  save_every: 500
+  save_total_limit: 3
+  resume_from: null
+
+logging:
+  tensorboard: true
+  csv: true
+  log_every: 10
+  project_name: flux-lora
+  run_name: influencer_dev_r32
